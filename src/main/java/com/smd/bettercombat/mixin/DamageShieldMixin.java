@@ -1,0 +1,32 @@
+package com.smd.bettercombat.mixin;
+
+import com.smd.bettercombat.config.DamageConfig;
+import com.smd.bettercombat.capability.HurtCapability;
+import com.smd.bettercombat.combat.damage.DamageRuntime;
+import net.minecraft.entity.EntityLivingBase;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
+
+@Mixin(EntityLivingBase.class)
+public abstract class DamageShieldMixin {
+
+    @Redirect(method = "attackEntityFrom(Lnet/minecraft/util/DamageSource;F)Z", at = @At(target = "Lnet/minecraft/entity/EntityLivingBase;damageShield(F)V", value = "INVOKE"), require = 0)
+    public void damageShield(EntityLivingBase entity, float damage) {
+        HurtCapability capability = HurtCapability.get(entity).orElse(null);
+        if (capability != null) {
+            long serverTick = DamageRuntime.serverTick();
+            if (!capability.canDamageShield(serverTick)) {
+                return;
+            }
+            damageShield(damage);
+            capability.markShieldDamaged(serverTick, DamageConfig.CONFIG.damageFrames.hurtResistantTimePlayer);
+            return;
+        }
+        damageShield(damage);
+    }
+
+    @Shadow
+    protected abstract void damageShield(float damage);
+}

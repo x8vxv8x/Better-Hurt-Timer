@@ -1,0 +1,12 @@
+{
+	"package": "com.smd.bettercombat.mixin",
+	"plugin": "com.smd.bettercombat.core.MixinPlugin",
+	"required": true,
+	"refmap": "mixins.bettercombat.refmap.json",
+	"target": "@env(DEFAULT)",
+	"minVersion": "0.8.5",
+	"compatibilityLevel": "JAVA_8",
+	"mixins": ["DamageShieldMixin", "HurtTimeMixin", "KnockbackMixin", "SwingTimerAccessor", "ServerReachMixin", "ServerGameModeMixin"],
+	"server": [],
+	"client": ["HurtCameraEffectMixin", "MissCooldownMixin", "MouseOverReachMixin", "ClientGameModeMixin"]
+}
